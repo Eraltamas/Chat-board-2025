@@ -1,0 +1,50 @@
+def unify_model_answers(modelA_output, modelB_output, weightA=0.5, weightB=0.5):
+    """
+    Unify predictions from two models using weighted averaging.
+    
+    Parameters:
+        modelA_output (float): Prediction or score from Model A
+        modelB_output (float): Prediction or score from Model B
+        weightA (float): Confidence weight for Model A
+        weightB (float): Confidence weight for Model B
+        
+    Returns:
+        float: Unified prediction
+    """
+    total_weight = weightA + weightB
+    unified_answer = (modelA_output * weightA + modelB_output * weightB) / total_weight
+    return unified_answer
+
+
+# Example usage:
+modelA_pred = 0.8  # Model A predicts 80% probability
+modelB_pred = 0.6  # Model B predicts 60% probability
+
+final_answer = unify_model_answers(modelA_pred, modelB_pred, weightA=0.7, weightB=0.3)
+print("Unified Answer:", round(final_answer, 2))
+from sklearn.metrics.pairwise import cosine_similarity
+from sentence_transformers import SentenceTransformer
+
+def unify_text_answers(answerA, answerB, weightA=0.5, weightB=0.5):
+    """
+    Combine two textual model outputs into a unified answer using embeddings.
+    """
+    model = SentenceTransformer('all-MiniLM-L6-v2')
+    embeddings = model.encode([answerA, answerB])
+    similarity = cosine_similarity([embeddings[0]], [embeddings[1]])[0][0]
+    
+    if similarity > 0.8:
+        # If both models agree semantically, merge them
+        unified = f"Combined consensus: {answerA}"
+    else:
+        # If they differ, weigh the answers
+        unified = f"Weighted fusion:\nModelA ({weightA}): {answerA}\nModelB ({weightB}): {answerB}"
+    
+    return unified
+
+
+# Example usage:
+ansA = "The capital of France is Paris."
+ansB = "Paris is the capital city of France."
+
+print(unify_text_answers(ansA, ansB))
